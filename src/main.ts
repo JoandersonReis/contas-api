@@ -1,5 +1,3 @@
-import "reflect-metadata";
-import "dotenv/config";
 import {
   Injectable,
   Module,
@@ -9,11 +7,13 @@ import {
 import { APP_GUARD, NestFactory } from "@nestjs/core";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
 import cookieParser from "cookie-parser";
+import "dotenv/config";
 import helmetModule from "helmet";
+import "reflect-metadata";
 import { AuthModule } from "./auth/auth.module.js";
 import { FoldersModule } from "./folders/folders.module.js";
-import { db } from "./prisma/db.js";
 import { allowedWebOrigins } from "./origins.js";
+import { db } from "./prisma/db.js";
 const helmet =
   helmetModule as unknown as () => import("express").RequestHandler;
 @Injectable()
@@ -22,6 +22,7 @@ class DatabaseLifecycle implements OnApplicationShutdown {
     await db.close();
   }
 }
+
 @Module({
   imports: [
     AuthModule,
@@ -39,11 +40,18 @@ async function bootstrap() {
   app.setGlobalPrefix("api");
   app.use(helmet());
   app.use(cookieParser());
+
   const origins = allowedWebOrigins(
     process.env.WEB_ORIGIN,
     process.env.NODE_ENV,
   );
-  app.enableCors({ origin: origins, credentials: true });
+
+  const isDevelopment = process.env.NODE_ENV === "development";
+
+  app.enableCors({
+    origin: isDevelopment ? true : origins,
+    credentials: true,
+  });
   app.use(
     (
       req: import("express").Request,
@@ -51,6 +59,7 @@ async function bootstrap() {
       next: import("express").NextFunction,
     ) => {
       if (
+        !isDevelopment &&
         !["GET", "HEAD", "OPTIONS"].includes(req.method) &&
         (!req.headers.origin || !origins.includes(req.headers.origin))
       ) {
@@ -60,6 +69,7 @@ async function bootstrap() {
       next();
     },
   );
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -67,6 +77,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
+
   app.enableShutdownHooks();
   await app.listen(
     Number(process.env.PORT || 3000),

@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'aa282d1a2932fb84f5773355fbfaaad0aafeae5cc866b9e2b90ff060155881e5'>;
+  StorageHashBase<'2cda26c4f81cd435338c26dc3874fa09d39503b62e5beff2b0b982e7135fef0c'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -321,6 +321,7 @@ export namespace Models {
   export type public_Folder = {
     budgetCents: FieldOutputTypes['public']['Folder']['budgetCents'];
     createdAt: FieldOutputTypes['public']['Folder']['createdAt'];
+    date: FieldOutputTypes['public']['Folder']['date'];
     id: FieldOutputTypes['public']['Folder']['id'];
     name: FieldOutputTypes['public']['Folder']['name'];
     userId: FieldOutputTypes['public']['Folder']['userId'];
@@ -453,6 +454,13 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly date: {
+                  readonly dataType: 'pg/date';
+                  readonly codecId: 'pg/date-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly id: {
@@ -670,6 +678,10 @@ type ContractBase = Omit<
                   readonly typeParams: { readonly precision: 3 };
                 };
               };
+              readonly date: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/date-string@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -711,6 +723,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly budgetCents: { readonly column: 'budgetCents' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly date: { readonly column: 'date' };
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly userId: { readonly column: 'userId' };

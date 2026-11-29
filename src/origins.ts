@@ -13,6 +13,7 @@ export function allowedWebOrigins(
     const alias = new URL(configured.origin);
     alias.hostname =
       configured.hostname === "localhost" ? "127.0.0.1" : "localhost";
+
     origins.add(alias.origin);
   }
 

@@ -10,8 +10,16 @@ export class FoldersService {
     if (!folder) throw new NotFoundException("Pasta não encontrada.");
     return folder;
   }
-  async list(userId: string) {
-    const folders = await this.repository.list(userId);
+  async list(userId: string, month?: string) {
+    const selectedMonth = month ?? new Date().toISOString().slice(0, 7);
+    const start = `${selectedMonth}-01`;
+    const [year, monthNumber] = selectedMonth.split("-").map(Number);
+    const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][
+      monthNumber - 1
+    ];
+    const end = `${selectedMonth}-${String(days).padStart(2, "0")}`;
+    const folders = await this.repository.list(userId, start, end);
     return folders
       .map((folder) => ({
         ...folder,

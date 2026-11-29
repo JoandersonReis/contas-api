@@ -54,19 +54,19 @@ O Prisma está fixado em `8.0.0-rc.33` (CLI) e `8.0.0-rc.23` (`@prisma/orm-postg
 
 ## API
 
-| Método | Caminho                             | Operação                                           |
-| ------ | ----------------------------------- | -------------------------------------------------- |
-| POST   | `/api/auth/register`                | Cadastro: name, email, password                    |
-| POST   | `/api/auth/login`                   | Login: email, password                             |
-| GET    | `/api/auth/me`                      | Usuário autenticado                                |
-| POST   | `/api/auth/logout`                  | Revogar sessão                                     |
-| GET    | `/api/folders`                      | Pastas com lançamentos e spentCents                |
-| POST   | `/api/folders`                      | Criar: name, budgetCents                           |
-| PUT    | `/api/folders/:id`                  | Atualizar: name, budgetCents                       |
-| DELETE | `/api/folders/:id`                  | Excluir pasta e lançamentos                        |
-| POST   | `/api/folders/:id/entries`          | Criar: description, amountCents, date (AAAA-MM-DD) |
-| PUT    | `/api/folders/:id/entries/:entryId` | Atualizar lançamento                               |
-| DELETE | `/api/folders/:id/entries/:entryId` | Excluir lançamento                                 |
+| Método | Caminho                             | Operação                                                                          |
+| ------ | ----------------------------------- | --------------------------------------------------------------------------------- |
+| POST   | `/api/auth/register`                | Cadastro: name, email, password                                                   |
+| POST   | `/api/auth/login`                   | Login: email, password                                                            |
+| GET    | `/api/auth/me`                      | Usuário autenticado                                                               |
+| POST   | `/api/auth/logout`                  | Revogar sessão                                                                    |
+| GET    | `/api/folders?month=AAAA-MM`        | Pastas do mês com lançamentos e spentCents; padrão: mês atual em UTC              |
+| POST   | `/api/folders`                      | Criar: name, budgetCents, date opcional (AAAA-MM-DD; padrão: data atual do banco) |
+| PUT    | `/api/folders/:id`                  | Atualizar: name, budgetCents, date opcional (AAAA-MM-DD)                          |
+| DELETE | `/api/folders/:id`                  | Excluir pasta e lançamentos                                                       |
+| POST   | `/api/folders/:id/entries`          | Criar: description, amountCents, date (AAAA-MM-DD)                                |
+| PUT    | `/api/folders/:id/entries/:entryId` | Atualizar lançamento                                                              |
+| DELETE | `/api/folders/:id/entries/:entryId` | Excluir lançamento                                                                |
 
 Clientes de API devem enviar o cookie de sessão e, nas escritas, `Origin: http://localhost:5173` (ou o `WEB_ORIGIN` configurado).
 

@@ -22,6 +22,7 @@ model Folder {
     userId      String
     name        String
     budgetCents Int
+    date        Date     @default(now())
     createdAt   DateTime @default(now())
     user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
     entries     Entry[]

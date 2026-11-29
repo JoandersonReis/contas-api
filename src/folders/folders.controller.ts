@@ -7,19 +7,20 @@ import {
   ParseUUIDPipe,
   Post,
   Put,
+  Query,
   Req,
   UseGuards,
 } from "@nestjs/common";
 
 import { AuthGuard, type AuthRequest } from "../auth/auth.guard.js";
-import { FolderDto, EntryDto } from "../dto.js";
+import { FolderDto, EntryDto, FolderListDto } from "../dto.js";
 import { FoldersService } from "./folders.service.js";
 @Controller("folders")
 @UseGuards(AuthGuard)
 export class FoldersController {
   constructor(private readonly service: FoldersService) {}
-  @Get() async list(@Req() req: AuthRequest) {
-    return this.service.list(req.userId);
+  @Get() async list(@Req() req: AuthRequest, @Query() query: FolderListDto) {
+    return this.service.list(req.userId, query.month);
   }
   @Post() create(@Req() req: AuthRequest, @Body() dto: FolderDto) {
     return this.service.create(req.userId, dto);

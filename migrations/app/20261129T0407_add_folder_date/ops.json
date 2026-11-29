@@ -1,0 +1,72 @@
+[
+  {
+    "id": "column.public.Folder.date",
+    "label": "Add column \"date\" to \"Folder\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "date",
+        "table": "Folder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"date\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Folder",
+          "date"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"date\" on \"Folder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"date\"",
+        "sql": "ALTER TABLE \"public\".\"Folder\" ADD COLUMN \"date\" date DEFAULT (now()) NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"date\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Folder",
+          "date"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"date\" on \"Folder\""
+        }
+      },
+      {
+        "description": "verify column \"date\" has type \"date\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Folder",
+          "date",
+          "date"
+        ]
+      },
+      {
+        "description": "verify column \"date\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Folder",
+          "date",
+          "NO"
+        ]
+      }
+    ]
+  }
+]

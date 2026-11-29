@@ -135,6 +135,13 @@
                   }
                 }
               },
+              "date": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/date-string@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -197,6 +204,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "date": {
+                  "column": "date"
                 },
                 "id": {
                   "column": "id"
@@ -462,6 +472,15 @@
                     "precision": 3
                   }
                 },
+                "date": {
+                  "codecId": "pg/date-string@1",
+                  "dataType": "pg/date",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
@@ -621,7 +640,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "aa282d1a2932fb84f5773355fbfaaad0aafeae5cc866b9e2b90ff060155881e5"
+    "storageHash": "2cda26c4f81cd435338c26dc3874fa09d39503b62e5beff2b0b982e7135fef0c"
   },
   "capabilities": {
     "postgres": {

@@ -6,8 +6,12 @@ export class FoldersRepository {
   findOwned(userId: string, id: string) {
     return db.orm.public.Folder.where({ id, userId }).first();
   }
-  list(userId: string) {
-    return db.orm.public.Folder.where({ userId }).include("entries").all();
+  list(userId: string, start: string, end: string) {
+    return db.orm.public.Folder.where({ userId })
+      .where((folder) => folder.date.gte(start))
+      .where((folder) => folder.date.lte(end))
+      .include("entries")
+      .all();
   }
   create(data: FolderDto & { id: string; userId: string }) {
     return db.orm.public.Folder.create(data);
