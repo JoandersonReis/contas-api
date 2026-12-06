@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'cc433f28e80beb8a713628df98ee33de09a13f357ce3d4270a3b0561e25529e1'>;
+  StorageHashBase<'e5349b77f2fc26010cfb6c3b71712557affac6687509edc681e0bedadb5a7f12'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -325,6 +325,7 @@ export namespace Models {
     id: FieldOutputTypes['public']['EntryItem']['id'];
     name: FieldOutputTypes['public']['EntryItem']['name'];
     position: FieldOutputTypes['public']['EntryItem']['position'];
+    quantity: FieldOutputTypes['public']['EntryItem']['quantity'];
     entry: public_Entry;
     readonly [RelationKeys]?: 'entry';
   };
@@ -481,6 +482,16 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly quantity: {
+                  readonly dataType: 'pg/float8';
+                  readonly codecId: 'pg/float8@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/float8@1', 1>;
+                  };
                   readonly many: false;
                 };
               };
@@ -767,6 +778,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly quantity: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
+              };
             };
             readonly relations: {
               readonly entry: {
@@ -791,6 +806,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly name: { readonly column: 'name' };
                 readonly position: { readonly column: 'position' };
+                readonly quantity: { readonly column: 'quantity' };
               };
             };
           };

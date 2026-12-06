@@ -33,6 +33,7 @@ export class FoldersRepository {
           entryId: entry.id,
           name: item.name,
           amountCents: item.amountCents,
+          quantity: item.quantity ?? 1,
           position,
         });
       return created;
@@ -61,6 +62,7 @@ export class FoldersRepository {
           entryId: id,
           name: item.name,
           amountCents: item.amountCents,
+          quantity: item.quantity ?? 1,
           position,
         });
       return updated;

@@ -49,6 +49,7 @@ model EntryItem {
     name        String
     amountCents Int
     position    Int
+    quantity    Float @default(1)
     entry       Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
 
     @@index([entryId])

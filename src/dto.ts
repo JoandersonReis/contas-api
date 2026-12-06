@@ -3,6 +3,7 @@ import {
   IsDateString,
   IsEmail,
   IsInt,
+  IsNumber,
   IsString,
   Length,
   Matches,
@@ -49,6 +50,11 @@ export class FolderListDto {
 export class EntryItemDto {
   @Transform(trim) @IsString() @Length(1, 160) name!: string;
   @IsInt() @Min(0) @Max(1000000000) amountCents!: number;
+  @ValidateIf((_, value) => value !== undefined)
+  @IsNumber({ maxDecimalPlaces: 6 })
+  @Min(0.000001)
+  @Max(1000000000)
+  quantity?: number;
 }
 
 export class EntryDto {

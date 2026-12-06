@@ -171,6 +171,13 @@
                   "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
+              },
+              "quantity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/float8@1",
+                  "kind": "scalar"
+                }
               }
             },
             "relations": {
@@ -207,6 +214,9 @@
                 },
                 "position": {
                   "column": "position"
+                },
+                "quantity": {
+                  "column": "quantity"
                 }
               },
               "namespaceId": "public",
@@ -576,6 +586,15 @@
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "nullable": false
+                },
+                "quantity": {
+                  "codecId": "pg/float8@1",
+                  "dataType": "pg/float8",
+                  "default": {
+                    "kind": "literal",
+                    "value": 1
+                  },
+                  "nullable": false
                 }
               },
               "foreignKeys": [
@@ -804,7 +823,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "cc433f28e80beb8a713628df98ee33de09a13f357ce3d4270a3b0561e25529e1"
+    "storageHash": "e5349b77f2fc26010cfb6c3b71712557affac6687509edc681e0bedadb5a7f12"
   },
   "capabilities": {
     "postgres": {
