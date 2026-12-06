@@ -13,12 +13,16 @@ import {
 } from "@nestjs/common";
 
 import { AuthGuard, type AuthRequest } from "../auth/auth.guard.js";
+import { ReceiptService } from "./receipt.service.js";
 import { FolderDto, EntryDto, FolderListDto } from "../dto.js";
 import { FoldersService } from "./folders.service.js";
 @Controller("folders")
 @UseGuards(AuthGuard)
 export class FoldersController {
-  constructor(private readonly service: FoldersService) {}
+  constructor(private readonly service: FoldersService, private readonly receipts: ReceiptService) {}
+  @Post("receipt") readReceipt(@Body() body: { url?: unknown }) {
+    return this.receipts.read(body.url);
+  }
   @Get() async list(@Req() req: AuthRequest, @Query() query: FolderListDto) {
     return this.service.list(req.userId, query.month);
   }
