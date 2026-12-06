@@ -171,6 +171,7 @@ export class ReceiptService {
       const request = (url.protocol === "https:" ? httpsRequest : httpRequest)(
         url,
         {
+          family: 4,
           lookup: (_host, _options, callback) =>
             callback(null, address.address, 4),
           method: body === undefined ? "GET" : "POST",
