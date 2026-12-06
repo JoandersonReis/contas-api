@@ -12,7 +12,10 @@ export class ReceiptService {
       const url = new URL(input);
       const cookies = new Map<string, string>();
       const first = await this.fetchPage(url, 0, cookies);
-      if (url.hostname.toLowerCase() !== "nfe.sefaz.ba.gov.br")
+      if (
+        url.hostname.toLowerCase() !== "nfe.sefaz.ba.gov.br" ||
+        /<[^>]+(?:id|class)=["'][^"']*\blinhaTotal\b/i.test(first.html)
+      )
         return { html: first.html };
       const form = this.tabsForm(first.html, first.url);
       if (!form) return { html: first.html };
