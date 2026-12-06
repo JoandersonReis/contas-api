@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, Logger } from "@nestjs/common";
 import { lookup } from "node:dns/promises";
 import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -6,12 +6,28 @@ import { isIP } from "node:net";
 
 @Injectable()
 export class ReceiptService {
+  private readonly logger = new Logger(ReceiptService.name);
+
+  private reportFailure(error: unknown, stage: string) {
+    const code =
+      error instanceof Error &&
+      "code" in error &&
+      typeof error.code === "string" &&
+      /^[A-Z0-9_]{1,50}$/.test(error.code)
+        ? error.code
+        : "UNKNOWN";
+    this.logger.warn(`Consulta SEFAZ: etapa=${stage} codigo=${code}`);
+  }
+
   async read(input: unknown): Promise<{ html: string }> {
     try {
       if (typeof input !== "string" || input.length > 4096) throw new Error();
       const url = new URL(input);
       const cookies = new Map<string, string>();
       const first = await this.fetchPage(url, 0, cookies);
+      this.logger.log(
+        `Consulta SEFAZ: pagina recebida total=${/<[^>]+(?:id|class)=["'][^"']*\blinhaTotal\b/i.test(first.html)} titulo=${/<[^>]+(?:id|class)=["'][^"']*\b(?:u20|txtTopo)\b/i.test(first.html)} captcha=${/captcha|anti.?robo/i.test(first.html)}`,
+      );
       if (
         url.hostname.toLowerCase() !== "nfe.sefaz.ba.gov.br" ||
         /<[^>]+(?:id|class)=["'][^"']*\blinhaTotal\b/i.test(first.html)
@@ -35,10 +51,12 @@ export class ReceiptService {
             `${issuer.html.match(/<body\b[^>]*>([\s\S]*?)<\/body\s*>/i)?.[1] ?? ""}</body>`,
           ),
         };
-      } catch {
+      } catch (error) {
+        this.reportFailure(error, "emitente");
         return { html: tabs.html };
       }
-    } catch {
+    } catch (error) {
+      this.reportFailure(error, "consulta");
       throw new BadRequestException(
         "Não foi possível consultar a nota fiscal. Abra a nota e preencha os dados manualmente.",
       );
@@ -126,7 +144,7 @@ export class ReceiptService {
         url.hostname,
       )
     )
-      throw new Error();
+      throw Object.assign(new Error(), { code: "INVALID_URL_OR_REDIRECT" });
     const addresses = await lookup(url.hostname, { all: true, family: 4 });
     const address = addresses.find(({ address }) => {
       const p = address.split(".").map(Number);
@@ -142,7 +160,8 @@ export class ReceiptService {
         !(p[0] === 100 && p[1] >= 64 && p[1] <= 127)
       );
     });
-    if (!address) throw new Error();
+    if (!address)
+      throw Object.assign(new Error(), { code: "NO_PUBLIC_ADDRESS" });
     const result = await new Promise<{
       body?: Buffer;
       contentType?: string;
@@ -192,7 +211,14 @@ export class ReceiptService {
             !/^text\/html\b/i.test(contentType)
           ) {
             response.resume();
-            reject(new Error());
+            reject(
+              Object.assign(new Error(), {
+                code:
+                  response.statusCode !== 200
+                    ? `HTTP_${response.statusCode ?? 0}`
+                    : "INVALID_CONTENT_TYPE",
+              }),
+            );
             return;
           }
           const chunks: Buffer[] = [];
@@ -201,7 +227,9 @@ export class ReceiptService {
             size += chunk.length;
             if (size > 2_000_000) {
               request.destroy();
-              reject(new Error());
+              reject(
+                Object.assign(new Error(), { code: "RESPONSE_TOO_LARGE" }),
+              );
             } else chunks.push(chunk);
           });
           response.on("end", () =>
@@ -214,7 +242,9 @@ export class ReceiptService {
           response.on("error", reject);
         },
       );
-      request.on("timeout", () => request.destroy());
+      request.on("timeout", () =>
+        request.destroy(Object.assign(new Error(), { code: "TIMEOUT" })),
+      );
       request.on("error", reject);
       request.end(body);
     });
