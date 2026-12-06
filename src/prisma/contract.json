@@ -8,6 +8,10 @@
       "model": "Entry",
       "namespace": "public"
     },
+    "EntryItem": {
+      "model": "EntryItem",
+      "namespace": "public"
+    },
     "Folder": {
       "model": "Folder",
       "namespace": "public"
@@ -89,6 +93,21 @@
                   "model": "Folder",
                   "namespace": "public"
                 }
+              },
+              "items": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "entryId"
+                  ]
+                },
+                "to": {
+                  "model": "EntryItem",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -114,6 +133,84 @@
               },
               "namespaceId": "public",
               "table": "Entry"
+            }
+          },
+          "EntryItem": {
+            "fields": {
+              "amountCents": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "entryId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "position": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "entry": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "entryId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Entry",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "amountCents": {
+                  "column": "amountCents"
+                },
+                "entryId": {
+                  "column": "entryId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "position": {
+                  "column": "position"
+                }
+              },
+              "namespaceId": "public",
+              "table": "EntryItem"
             }
           },
           "Folder": {
@@ -453,6 +550,73 @@
               },
               "uniques": []
             },
+            "EntryItem": {
+              "columns": {
+                "amountCents": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "entryId": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "position": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "EntryItem_entryId_idx_8b42d1db"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "entryId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "EntryItem"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "Entry"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "entryId"
+                  ],
+                  "name": "EntryItem_entryId_idx_8b42d1db",
+                  "prefix": "EntryItem_entryId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Folder": {
               "columns": {
                 "budgetCents": {
@@ -640,7 +804,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "2cda26c4f81cd435338c26dc3874fa09d39503b62e5beff2b0b982e7135fef0c"
+    "storageHash": "cc433f28e80beb8a713628df98ee33de09a13f357ce3d4270a3b0561e25529e1"
   },
   "capabilities": {
     "postgres": {

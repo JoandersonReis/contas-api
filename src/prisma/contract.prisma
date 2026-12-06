@@ -38,6 +38,18 @@ model Entry {
     date        Date
     createdAt   DateTime @default(now())
     folder      Folder   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+    items       EntryItem[]
 
     @@index([folderId])
+}
+
+model EntryItem {
+    id          String @id
+    entryId     String
+    name        String
+    amountCents Int
+    position    Int
+    entry       Entry @relation(fields: [entryId], references: [id], onDelete: Cascade)
+
+    @@index([entryId])
 }

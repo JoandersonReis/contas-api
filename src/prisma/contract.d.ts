@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'2cda26c4f81cd435338c26dc3874fa09d39503b62e5beff2b0b982e7135fef0c'>;
+  StorageHashBase<'cc433f28e80beb8a713628df98ee33de09a13f357ce3d4270a3b0561e25529e1'>;
 export type ExecutionHash = ExecutionHashBase<string>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
@@ -316,7 +316,17 @@ export namespace Models {
     folderId: FieldOutputTypes['public']['Entry']['folderId'];
     id: FieldOutputTypes['public']['Entry']['id'];
     folder: public_Folder;
-    readonly [RelationKeys]?: 'folder';
+    items: public_EntryItem[];
+    readonly [RelationKeys]?: 'folder' | 'items';
+  };
+  export type public_EntryItem = {
+    amountCents: FieldOutputTypes['public']['EntryItem']['amountCents'];
+    entryId: FieldOutputTypes['public']['EntryItem']['entryId'];
+    id: FieldOutputTypes['public']['EntryItem']['id'];
+    name: FieldOutputTypes['public']['EntryItem']['name'];
+    position: FieldOutputTypes['public']['EntryItem']['position'];
+    entry: public_Entry;
+    readonly [RelationKeys]?: 'entry';
   };
   export type public_Folder = {
     budgetCents: FieldOutputTypes['public']['Folder']['budgetCents'];
@@ -350,6 +360,7 @@ export namespace Models {
 export declare const models: {
   public: {
     Entry: Models.public_Entry;
+    EntryItem: Models.public_EntryItem;
     Folder: Models.public_Folder;
     Session: Models.public_Session;
     User: Models.public_User;
@@ -435,6 +446,64 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'Folder';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly EntryItem: {
+              columns: {
+                readonly amountCents: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly entryId: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly position: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'EntryItem_entryId_idx_8b42d1db';
+                  readonly prefix: 'EntryItem_entryId_idx';
+                  readonly columns: readonly ['entryId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'EntryItem';
+                    readonly columns: readonly ['entryId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'Entry';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -598,6 +667,7 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly Entry: { readonly namespace: 'public' & NamespaceId; readonly model: 'Entry' };
+    readonly EntryItem: { readonly namespace: 'public' & NamespaceId; readonly model: 'EntryItem' };
     readonly Folder: { readonly namespace: 'public' & NamespaceId; readonly model: 'Folder' };
     readonly Session: { readonly namespace: 'public' & NamespaceId; readonly model: 'Session' };
     readonly User: { readonly namespace: 'public' & NamespaceId; readonly model: 'User' };
@@ -650,6 +720,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['id'];
                 };
               };
+              readonly items: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'EntryItem';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['entryId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'Entry';
@@ -661,6 +742,55 @@ type ContractBase = Omit<
                 readonly description: { readonly column: 'description' };
                 readonly folderId: { readonly column: 'folderId' };
                 readonly id: { readonly column: 'id' };
+              };
+            };
+          };
+          readonly EntryItem: {
+            readonly fields: {
+              readonly amountCents: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly entryId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly position: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+            };
+            readonly relations: {
+              readonly entry: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Entry';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['entryId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'EntryItem';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly amountCents: { readonly column: 'amountCents' };
+                readonly entryId: { readonly column: 'entryId' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly position: { readonly column: 'position' };
               };
             };
           };

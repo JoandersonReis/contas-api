@@ -1,4 +1,4 @@
-import { Transform } from "class-transformer";
+import { Transform, Type } from "class-transformer";
 import {
   IsDateString,
   IsEmail,
@@ -9,6 +9,9 @@ import {
   Max,
   Min,
   ValidateIf,
+  ValidateNested,
+  IsArray,
+  ArrayMaxSize,
 } from "class-validator";
 
 const trim = ({ value }: { value: unknown }) =>
@@ -43,7 +46,18 @@ export class FolderListDto {
   month?: string;
 }
 
+export class EntryItemDto {
+  @Transform(trim) @IsString() @Length(1, 160) name!: string;
+  @IsInt() @Min(0) @Max(1000000000) amountCents!: number;
+}
+
 export class EntryDto {
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(500)
+  @ValidateNested({ each: true })
+  @Type(() => EntryItemDto)
+  items?: EntryItemDto[];
   @Transform(trim) @IsString() @Length(1, 160) description!: string;
   @IsInt() @Min(1) @Max(1000000000) amountCents!: number;
   @Matches(/^\d{4}-\d{2}-\d{2}$/) @IsDateString({ strict: true }) date!: string;

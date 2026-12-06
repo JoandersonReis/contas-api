@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
 import { randomUUID } from "node:crypto";
 import { FolderDto, EntryDto } from "../dto.js";
 import { FoldersRepository } from "./folders.repository.js";
@@ -23,6 +23,7 @@ export class FoldersService {
     return folders
       .map((folder) => ({
         ...folder,
+        entries: folder.entries.map((entry) => ({ ...entry, items: [...entry.items].sort((a, b) => a.position - b.position) })),
         spentCents: folder.entries.reduce(
           (sum, entry) => sum + entry.amountCents,
           0,
@@ -47,12 +48,18 @@ export class FoldersService {
     if (!folder) throw new NotFoundException("Pasta não encontrada.");
     return { ok: true };
   }
+  private entryData(dto: EntryDto): EntryDto {
+    if (!dto.items?.length) return dto;
+    const total = dto.items.reduce((sum, item) => sum + item.amountCents, 0);
+    if (!Number.isSafeInteger(total) || total < 1 || total > 1000000000) throw new BadRequestException("A soma dos itens deve estar entre R$ 0,01 e R$ 10.000.000,00.");
+    return { ...dto, amountCents: total };
+  }
   async createEntry(userId: string, id: string, dto: EntryDto) {
     await this.own(userId, id);
     return this.repository.createEntry({
       id: randomUUID(),
       folderId: id,
-      ...dto,
+      ...this.entryData(dto),
     });
   }
   async updateEntry(
@@ -62,7 +69,7 @@ export class FoldersService {
     dto: EntryDto,
   ) {
     await this.own(userId, id);
-    const entry = await this.repository.updateEntry(id, entryId, dto);
+    const entry = await this.repository.updateEntry(id, entryId, this.entryData(dto));
     if (!entry) throw new NotFoundException("Lançamento não encontrado.");
     return entry;
   }
